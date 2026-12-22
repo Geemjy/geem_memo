@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="geem">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<title>geem</title>
+<style>
+/* 위키백과식 화면. 메모 글씨만 손글씨를 쓴다 */
+:root{--ink:#202122;--sub:#54595d;--line:#a2a9b1;--soft:#eaecf0;--box:#f8f9fa;--pen:#3366cc;--red:#bf3c2c;
+  --hand:"Nanum Pen Script","Apple SD Gothic Neo",cursive;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --serif:"Linux Libertine","Georgia","Times New Roman","AppleMyungjo","Noto Serif KR",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:#fff;color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:400 16px/1.6 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid var(--pen);outline-offset:1px}
+.wrap{max-width:760px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 16px calc(64px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--sub)}
+#sync{color:var(--pen)}
+#sync.warn{color:var(--red)}
+h1{font:400 28px/1.3 var(--serif);margin:18px 0 14px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+h2{font:400 22px/1.35 var(--serif);margin:28px 0 8px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.help{color:var(--sub);font-size:14px;margin:0 0 12px}
+textarea,input[type=text],input[type=password]{width:100%;background:#fff;border:1px solid var(--line);border-radius:2px;padding:9px 11px;font-size:16px;display:block}
+textarea{resize:none;overflow:hidden;min-height:46px}
+textarea:focus,input[type=text]:focus,input[type=password]:focus{outline:0;border-color:var(--pen);box-shadow:inset 0 0 0 1px var(--pen)}
+::placeholder{color:#72777d;opacity:1}
+.main{background:var(--pen);color:#fff;border-radius:2px;padding:8px 16px;font-weight:600}
+.main:disabled{background:#c8ccd1;cursor:default}
+.line{border:1px solid var(--line);background:var(--box);border-radius:2px;padding:8px 14px;font-weight:600}
+.txt{color:var(--pen);font-size:14px}
+.txt:hover,.item:hover .ttl,#sync:hover{text-decoration:underline}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+/* 메모 */
+#mtext{font-family:var(--hand);font-size:27px;line-height:1.3;min-height:120px}
+.kind{display:flex;gap:18px}
+.kind label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.kind input{width:18px;height:18px;margin:0;accent-color:var(--pen)}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.note{margin-top:8px}
+.note .cap{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--soft);font-size:14px;font-weight:600}
+.note p,.memo p,.src p{margin:6px 0 14px;font-family:var(--hand);font-size:24px;line-height:1.25;white-space:pre-wrap}
+.memo{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--soft);padding:8px 0}
+.memo .body{flex:1;min-width:0}
+.memo .cap,.src .cap{display:block;font-size:14px;font-weight:600}
+.memo p,.src p{margin:2px 0 4px}
+.pick{cursor:pointer}
+.pick input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--pen);flex:none}
+.pick:has(input:checked){background:#eaf3ff}
+.meta{font-size:14px;color:var(--sub)}
+.item{display:block;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--soft)}
+.ttl{color:var(--pen)}
+.pick .ttl{color:var(--ink)}
+.empty{color:var(--sub);margin:0;padding:8px 0}
+/* 정리 */
+.src,.bone,.rec{background:var(--box);border:1px solid var(--line);padding:10px 12px;margin:0 0 14px}
+.src>div+div{margin-top:10px}
+.f label{display:block;font:400 20px/1.35 var(--serif);border-bottom:1px solid var(--line);margin:20px 0 8px;padding-bottom:3px}
+.f .help{margin:0 0 6px}
+.enough{margin:14px 0;font-size:14px;color:var(--sub)}
+/* 말하기 */
+.bone{font-size:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.bone b{grid-column:1/-1;text-align:center;font-size:16px}
+.bone span{font-weight:600}.bone div{white-space:pre-wrap}
+#stext{line-height:1.7;min-height:240px}
+.cover{border:1px solid var(--line);background:var(--box);padding:44px 18px;text-align:center;color:var(--sub)}
+.long{margin:6px 0;padding-left:12px;border-left:3px solid var(--soft)}
+.rec{margin-top:16px}
+.rec audio{width:100%;margin-top:10px}
+.time{font-variant-numeric:tabular-nums;font-size:18px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--pen);flex:none}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--pen);font-size:14px}
+.old{white-space:pre-wrap;padding:10px 0;border-bottom:1px solid var(--soft)}
+/* 기록: 위키 표 */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;border:solid var(--line);border-width:1px 0 0 1px}
+.cal>*{border:solid var(--line);border-width:0 1px 1px 0}
+.cal span{font-size:14px;font-weight:600;padding:4px 0;background:var(--soft)}
+.cal span:empty{background:var(--box)}
+.cal button{padding:4px 0 6px;background:#fff;font-variant-numeric:tabular-nums;color:var(--pen)}
+.cal button.now{font-weight:700}
+.cal button.on{background:#eaf3ff}
+.bars{display:flex;justify-content:center;gap:3px;height:6px;margin-top:2px}
+.bars i,.key i{width:6px;height:6px;display:inline-block}
+.d1{background:#edab00}.d2{background:#202122}.d3{background:#3366cc}
+.key{display:flex;gap:16px;font-size:14px;color:var(--sub);margin-top:8px}
+.key i{margin-right:5px;vertical-align:middle}
+/* 위키백과의 문서 탭처럼 위쪽에 둔다 */
+nav{border-bottom:1px solid var(--line)}
+nav div{display:flex;gap:20px}
+nav button{color:var(--pen);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:2px;padding:2px 16px;min-height:44px;display:flex;align-items:center;gap:14px;font-size:14px;z-index:5;width:max-content;max-width:calc(100% - 32px)}
+#toast button{color:#a3c1ff;font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="date" id="today"></span><button id="sync"></button></header>
+  <nav aria-label="단계"><div id="tabs"></div></nav>
+  <main id="app"></main>
+</div>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+/* ---------- 기본 도구 ---------- */
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const kd=s=>{const[y,m,d]=s.split("-");return(y==new Date().getFullYear()?"":y+"년 ")+`${+m}월 ${+d}일`};
+const mem={};
+const ls={get(k){try{return localStorage.getItem("mal."+k)}catch{return mem[k]??null}},
+  set(k,v){mem[k]=v;try{localStorage.setItem("mal."+k,v)}catch(e){if(e.name==="QuotaExceededError")toast("이 기기의 저장 공간이 찼어요")}}};
+const J=(k,d)=>{try{return JSON.parse(ls.get(k))??d}catch{return d}};
+
+/* ---------- 자료: 항목 하나 = {id,t:종류,day:만든 날,u:고친 시각,...}
+   종류 m=메모, d=정리한 문서, s=스크립트, day=그날 한 단계 ---------- */
+let items=J("items",{}), dirty=new Set(J("dirty",[])), shas=J("shas",{}), cfg=J("cfg",null);
+const persist=()=>{ls.set("items",JSON.stringify(items));ls.set("dirty",JSON.stringify([...dirty]));ls.set("shas",JSON.stringify(shas))};
+const monthOf=o=>o.day.slice(0,7);
+function put(o){o.u=Math.max(Date.now(),(o.u||0)+1);items[o.id]=o;dirty.add(monthOf(o));persist();later();return o}
+function edit(id,ch){return put({...items[id],...ch})}
+const all=t=>Object.values(items).filter(o=>o.t===t&&!o.del).sort((a,b)=>a.id<b.id?1:-1);
+function mark(step){const k=ymd(),id="day-"+k,o=items[id]||{id,t:"day",day:k,s:[0,0,0]};
+  if(!o.s[step]){const s=[...o.s];s[step]=1;put({...o,s});tabs()}}
+const stepsOf=k=>items["day-"+k]?.s||[0,0,0];
+function merge(list){for(const r of list){const l=items[r.id];
+  if(!l)items[r.id]=r;
+  else if(r.t==="day"){const s=r.s.map((v,i)=>v||l.s[i]);items[r.id]={...l,s,u:Math.max(l.u,r.u)}}
+  else if(r.u>l.u)items[r.id]=r}}
+
+/* ---------- GitHub 저장: 비공개 저장소의 items/YYYY-MM.json ---------- */
+const enc=s=>{const b=new TextEncoder().encode(s);let r="";for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+async function gh(path,opt={},c=cfg){
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.user)}/${encodeURIComponent(c.repo)}${path}`,
+    {cache:"no-store",...opt,headers:{Authorization:"Bearer "+c.token,Accept:"application/vnd.github+json",...opt.headers}});
+  if(!r.ok)throw Object.assign(new Error("GitHub "+r.status),{status:r.status});
+  return r}
+async function pull(){
+  let list=[];try{list=await(await gh("/contents/items")).json()}catch(e){if(e.status!==404)throw e}
+  for(const f of list){const m=/^(\d{4}-\d\d)\.json$/.exec(f.name)?.[1];
+    if(!m||shas[m]===f.sha)continue;
+    merge(await(await gh("/contents/items/"+f.name,{headers:{Accept:"application/vnd.github.raw+json"}})).json());
+    shas[m]=f.sha}
+  persist()}
+async function push(){
+  for(const m of [...dirty]){
+    dirty.delete(m);
+    try{const body=JSON.stringify(Object.values(items).filter(o=>monthOf(o)===m),null,1);
+      const r=await(await gh(`/contents/items/${m}.json`,{method:"PUT",body:JSON.stringify({message:"save "+m,content:enc(body),sha:shas[m]})})).json();
+      shas[m]=r.content.sha
+    }catch(e){dirty.add(m);persist();throw e}}
+  persist()}
+let busy=null,again=false,timer,state="";
+function later(){clearTimeout(timer);showSync();if(cfg)timer=setTimeout(sync,2500)}
+async function sync(){
+  if(!cfg)return;if(busy){again=true;return busy}
+  busy=(async()=>{state="run";showSync();
+    try{await pull();
+      try{await push()}catch(e){if(![409,422].includes(e.status))throw e;
+        await new Promise(r=>setTimeout(r,1500));shas={};await pull();await push()}
+      state="ok"}
+    catch(e){state=e.status===401||e.status===403?"auth":e.status===404?"gone":"off";console.warn(e)}
+  })();
+  await busy;busy=null;showSync();tabs();
+  if(!/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName)&&!rec&&["memo","sort","talk","log"].includes(view[0])&&!picked.size)draw();
+  if(again){again=false;later()}}
+function showSync(){const b=$("#sync");b.className="";
+  b.textContent=!cfg?"이 기기에만 저장 중":state==="auth"?"토큰을 확인하세요":state==="gone"?"저장소를 찾지 못했어요":
+    state==="off"?"오프라인, 기기에 보관 중":state==="run"||dirty.size?"저장 중":"GitHub에 저장됨";
+  if(["auth","gone"].includes(state)&&cfg)b.className="warn"}
+addEventListener("online",sync);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){head();tabs();sync()}else if(dirty.size)sync()});
+
+/* ---------- 화면 공통 ---------- */
+let view=["memo"], picked=new Set(), rec=null, day=ymd(), cal=ymd().slice(0,7);
+function go(...v){stopRec(true);view=v;picked.clear();draw();scrollTo(0,0)}
+function draw(){({memo:vMemo,sort:vSort,doc:vDoc,talk:vTalk,script:vScript,log:vLog,set:vSet})[view[0]](view[1]);tabs();
+  app.querySelectorAll("textarea").forEach(grow)}
+const grow=t=>{if(!t.scrollHeight)return;t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};
+app.addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")grow(e.target)});
+addEventListener("resize",()=>app.querySelectorAll("textarea").forEach(grow));
+document.fonts?.ready.then(()=>app.querySelectorAll("textarea").forEach(grow));
+function head(){const d=new Date();$("#today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`}
+function tabs(){const s=stepsOf(ymd()),cur={doc:"sort",script:"talk"}[view[0]]||view[0];
+  $("#tabs").innerHTML=[["memo","메모"],["sort","정리"],["talk","말하기"],["log","기록"]].map(([k,n],i)=>
+    `<button data-tab="${k}" ${cur===k?'aria-current="page"':""}>${n}${i<3&&s[i]?'<span aria-label="오늘 했음"> ✓</span>':""}</button>`).join("")}
+$("#tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)go(b.dataset.tab)};
+$("#sync").onclick=()=>go("set");
+let tt;function toast(msg,undo){const t=$("#toast");t.hidden=false;t.innerHTML=`<span>${esc(msg)}</span>`;
+  if(undo){const b=document.createElement("button");b.textContent="되돌리기";b.onclick=()=>{undo();t.hidden=true;draw()};t.append(b)}
+  clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:2600)}
+const on=(sel,ev,fn)=>app.querySelectorAll(sel).forEach(x=>x.addEventListener(ev,e=>fn(x,e)));
+const memoHead=m=>[kd(m.day),m.heard?"들은 것":"생각한 것",...(m.heard?[m.from,m.where]:[])].filter(Boolean).map(esc).join(" / ");
+const loose=()=>{const used=new Set(all("d").flatMap(d=>d.memos));return all("m").filter(m=>!used.has(m.id)&&!m.arch)};
+const unsaid=()=>{const used=new Set(all("s").flatMap(s=>s.docs));return all("d").filter(d=>!used.has(d.id))};
+const title=d=>d.claim?.trim()||"아직 한 문장이 없는 문서";
+const first=s=>s.text.trim().split("\n")[0].slice(0,80)||"아직 비어 있는 스크립트";
+
+/* ---------- 1. 메모 ---------- */
+let heard=ls.get("heard")==="1",shown=50;
+function vMemo(){
+  const M=all("m"),n=loose().length;
+  app.innerHTML=`<h1>메모</h1>
+  <textarea id="mtext" aria-label="메모">${esc(ls.get("draft")||"")}</textarea>
+  <div class="kind"><label><input type="radio" name="kind" value="0" ${heard?"":"checked"}>생각한 것</label><label><input type="radio" name="kind" value="1" ${heard?"checked":""}>들은 것</label></div>
+  <div class="who" id="who" ${heard?"":"hidden"}><input type="text" id="mfrom" aria-label="누구에게" placeholder="누구에게"><input type="text" id="mwhere" aria-label="어디서" placeholder="어디서"></div>
+  <div class="row sp"><button class="main" id="madd">저장</button>${n?`<button class="txt" id="next">정리 안 한 메모 ${n}개</button>`:""}</div>
+  ${M.length?`<h2>저장한 메모</h2>${M.slice(0,shown).map(m=>`<div class="note"><div class="cap"><span>${memoHead(m)}</span><button class="txt" data-del="${m.id}" style="font-weight:400;white-space:nowrap">지우기</button></div><p>${esc(m.text)}</p></div>`).join("")}${M.length>shown?`<button class="txt" id="more">이전 메모 ${M.length-shown}개 더 보기</button>`:""}`:""}`;
+  const T=$("#mtext");
+  T.oninput=()=>ls.set("draft",T.value);
+  on("[name=kind]","change",x=>{heard=x.value==="1";ls.set("heard",heard?"1":"0");$("#who").hidden=!heard});
+  const add=()=>{const v=T.value.trim();if(!v){T.focus();return}
+    put({id:uid(),t:"m",day:ymd(),text:v,heard,from:heard?$("#mfrom").value.trim():"",where:heard?$("#mwhere").value.trim():""});ls.set("draft","");mark(0);draw();$("#mtext").focus()};
+  $("#madd").onclick=add;
+  T.onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))add()};
+  if(n)$("#next").onclick=()=>go("sort");
+  if($("#more"))$("#more").onclick=()=>{shown+=50;draw()};
+  on("[data-del]","click",x=>remove(x.dataset.del,"메모를 지웠어요"))}
+function remove(id,msg,to){edit(id,{del:1});to?go(to):draw();toast(msg,()=>edit(id,{del:0}))}
+
+/* ---------- 2. 정리 ---------- */
+function vSort(){
+  const L=loose(),D=all("d");
+  app.innerHTML=`<h1>정리</h1>
+  ${L.length?L.map(m=>`<div class="memo"><label class="memo pick" style="flex:1;border:0;padding:0;min-width:0"><input type="checkbox" value="${m.id}"><span class="body"><span class="cap">${memoHead(m)}</span><p>${esc(m.text)}</p></span></label><button class="txt" data-arch="${m.id}">치워두기</button></div>`).join("")+
+  `<div class="row" style="margin-top:14px"><button class="main" id="mk" disabled>문서 만들기</button></div>`:`<p class="empty">정리할 메모 없음</p>`}
+  ${D.length?`<h2>정리한 문서</h2>${D.map(d=>`<button class="item" data-open="${d.id}"><span class="ttl">${esc(title(d))}</span><br><span class="meta">${kd(d.day)} · 메모 ${d.memos.length}개</span></button>`).join("")}`:""}`;
+  picks("#mk",()=>{const o=put({id:uid(),t:"d",day:ymd(),memos:[...picked].reverse(),claim:"",why:"",so:"",gap:""});go("doc",o.id)});
+  on("[data-arch]","click",x=>{const id=x.dataset.arch;edit(id,{arch:1});picked.delete(id);draw();toast("정리 목록에서 치웠어요. 기록에는 남아 있어요",()=>edit(id,{arch:0}))});
+  on("[data-open]","click",x=>go("doc",x.dataset.open))}
+function picks(btn,fn){
+  on(".pick input","change",x=>{x.checked?picked.add(x.value):picked.delete(x.value);$(btn).disabled=!picked.size});
+  app.querySelectorAll(".pick input").forEach(x=>x.checked=picked.has(x.value));
+  if($(btn)){$(btn).disabled=!picked.size;$(btn).onclick=fn}}
+const FIELDS=[["claim","한 문장"],["why","근거"],["so","의미"],["gap","빈틈"]];
+function vDoc(id){
+  const d=items[id];if(!d||d.del)return go("sort");
+  app.innerHTML=`<button class="txt" id="back">← 정리 목록</button><h1>문서</h1>
+  <div class="src">${d.memos.map(i=>items[i]).filter(Boolean).map(m=>`<div><span class="cap">${memoHead(m)}</span><p>${esc(m.text)}</p></div>`).join("")}</div>
+  ${FIELDS.map(([k,n])=>`<div class="f"><label for="f-${k}">${n}</label><textarea id="f-${k}" data-k="${k}" rows="1">${esc(d[k])}</textarea></div>`).join("")}
+  <p class="enough" id="en" role="status"></p>
+  <div class="row sp"><button class="main" id="say">스크립트 쓰기</button><button class="txt" id="rm">문서 지우기</button></div>`;
+  const st=()=>{const x=items[id],miss=[["claim","한 문장"],["why","근거"],["gap","빈틈"]].filter(([k])=>!x[k].trim()).map(a=>a[1]);
+    $("#en").textContent=miss.length?`남은 칸: ${miss.join(", ")}`:"필요한 칸을 모두 채움"};
+  st();
+  on("[data-k]","input",x=>{edit(id,{[x.dataset.k]:x.value});if(items[id].claim.trim())mark(1);st()});
+  $("#back").onclick=()=>go("sort");$("#rm").onclick=()=>remove(id,"문서를 지웠어요. 메모는 남아 있어요","sort");
+  $("#say").onclick=()=>{const s=all("s").find(s=>s.docs.includes(id));s?go("script",s.id):newScript([id])}}
+function newScript(docs){go("script",put({id:uid(),t:"s",day:ymd(),docs,text:"",old:[],chk:[0,0,0]}).id)}
+
+/* ---------- 3. 말하기 ---------- */
+function vTalk(){
+  const D=unsaid(),S=all("s");
+  app.innerHTML=`<h1>말하기</h1>
+  ${D.length?D.map(d=>`<label class="memo pick"><input type="checkbox" value="${d.id}"><span class="body"><span class="ttl">${esc(title(d))}</span><br><span class="meta">${kd(d.day)}</span></span></label>`).join("")+
+  `<div class="row" style="margin-top:14px"><button class="main" id="mk" disabled>스크립트 쓰기</button></div>`:`<p class="empty">새 문서 없음</p>`}
+  ${S.length?`<h2>스크립트</h2><div class="v">${S.map(s=>`<button class="item" data-open="${s.id}"><span class="ttl">${esc(first(s))}</span><br><span class="meta">${kd(s.day)} · 남긴 버전 ${s.old.length}개</span></button>`).join("")}</div>`:""}`;
+  picks("#mk",()=>newScript([...picked]));
+  on("[data-open]","click",x=>go("script",x.dataset.open))}
+const CHK=["첫 문장이 결론이다","근거가 그 결론을 받친다","모르는 것은 모른다고 말했다"];
+const LONG=60;
+const longs=t=>(t.match(/[^.!?。\n]+(?:[.!?。](?=\d)[^.!?。\n]*)*[.!?。]*/g)||[]).map(x=>x.trim()).filter(x=>x.length>LONG&&/[가-힣]/.test(x));
+function vScript(id){
+  const s=items[id];if(!s||s.del)return go("talk");
+  const docs=s.docs.map(i=>items[i]).filter(Boolean);
+  app.innerHTML=`<button class="txt" id="back">← 말하기 목록</button><h1>스크립트</h1>
+  <div>${docs.map(d=>`<div class="bone"><b>${esc(title(d))}</b>${FIELDS.slice(1).filter(([k])=>d[k].trim()).map(([k,n])=>`<span>${n}</span><div>${esc(d[k])}</div>`).join("")}</div>`).join("")}</div>
+  <div style="margin-top:12px"><textarea id="stext" aria-label="스크립트">${esc(s.text)}</textarea><div class="cover" id="cover" hidden>스크립트 가림</div></div>
+  <div id="longs"></div>
+  <div class="rec"><div class="row sp"><div class="row"><button class="main" id="rec">녹음</button><span class="time" id="clock">0:00</span></div><button class="txt" id="hide" aria-pressed="false">스크립트 가리기</button></div>
+  <div id="play"></div><p class="meta" style="margin:10px 0 0">녹음은 저장되지 않음</p></div>
+  <h2>확인</h2>${CHK.map((c,i)=>`<label class="chk"><input type="checkbox" data-c="${i}" ${s.chk[i]?"checked":""}>${c}</label>`).join("")}
+  <div class="row" style="margin-top:14px"><button class="line" id="keep">이 버전 남기기</button><button class="line" id="copy">복사하기</button><button class="txt" id="rm">지우기</button></div>
+  <div id="olds"></div>`;
+  const T=$("#stext");
+  const lg=()=>{const l=longs(T.value);$("#longs").innerHTML=l.length?`<details><summary>긴 문장 ${l.length}개</summary>${l.map(x=>`<p class="long">${esc(x)}</p>`).join("")}<p class="meta">${LONG}자가 넘는 문장</p></details>`:""};
+  const od=()=>{const o=items[id].old;$("#olds").innerHTML=o.length?`<details><summary>전에 남긴 버전 ${o.length}개</summary>${[...o].reverse().map(v=>`<div class="old"><span class="meta">${kd(v.day)}</span>\n${esc(v.text)}</div>`).join("")}</details>`:""};
+  lg();od();
+  T.oninput=()=>{edit(id,{text:T.value});if(T.value.trim())mark(2)};
+  T.onblur=lg;
+  on("[data-c]","change",x=>{const c=[...items[id].chk];c[x.dataset.c]=x.checked?1:0;edit(id,{chk:c})});
+  $("#back").onclick=()=>go("talk");$("#rm").onclick=()=>remove(id,"스크립트를 지웠어요","talk");
+  $("#hide").onclick=e=>{const h=$("#cover").hidden;$("#cover").hidden=!h;T.hidden=h;e.target.textContent=h?"스크립트 보기":"스크립트 가리기";e.target.setAttribute("aria-pressed",h);if(!h)grow(T)};
+  $("#keep").onclick=()=>{const x=items[id];if(!x.text.trim())return toast("먼저 스크립트를 써 주세요");
+    if(x.old.at(-1)?.text===x.text)return toast("이미 남긴 버전과 같아요");
+    edit(id,{old:[...x.old,{day:ymd(),text:x.text}]});od();toast("버전을 남겼어요")};
+  $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(T.value);toast("복사했어요")}catch{T.hidden=false;$("#cover").hidden=true;T.select();toast("글을 선택했어요. 직접 복사해 주세요")}};
+  $("#rec").onclick=()=>rec?stopRec():startRec()}
+let url;
+async function startRec(){
+  const b=$("#rec");b.disabled=true;let st=null,mr=null;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st)}
+  catch{st?.getTracks().forEach(t=>t.stop());st=null;toast("마이크를 쓸 수 없어 시간만 잽니다")}
+  if(!b.isConnected){st?.getTracks().forEach(t=>t.stop());return}
+  b.disabled=false;$("#play").innerHTML="";b.textContent="멈추기";const t0=Date.now(),parts=[];
+  rec={st,mr,drop:false,tick:setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("#clock").textContent=`${Math.floor(s/60)}:${pad(s%60)}`},250)};
+  const me=rec;
+  if(mr){mr.ondataavailable=e=>parts.push(e.data);
+    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const p=$("#play");if(me.drop||!p||!parts.length)return;
+      url=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));p.innerHTML=`<audio controls src="${url}"></audio>`};
+    mr.start()}
+  mark(2)}
+function stopRec(drop){if(url&&drop){URL.revokeObjectURL(url);url=null}
+  if(!rec)return;rec.drop=!!drop;clearInterval(rec.tick);if(rec.mr&&rec.mr.state!=="inactive")rec.mr.stop();rec=null;
+  if($("#rec"))$("#rec").textContent="다시 녹음"}
+
+/* ---------- 기록 ---------- */
+function vLog(){
+  const[y,m]=cal.split("-").map(Number),lead=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
+  let g="일월화수목금토".split("").map(x=>`<span>${x}</span>`).join("")+"<span></span>".repeat(lead);
+  for(let d=1;d<=n;d++){const k=`${cal}-${pad(d)}`,s=stepsOf(k);
+    g+=`<button data-d="${k}" class="${k===day?"on ":""}${k===ymd()?"now":""}" aria-label="${m}월 ${d}일, ${["메모","정리","말하기"].filter((_,i)=>s[i]).join(" ")||"기록 없음"}">${d}<div class="bars">${s.map((v,i)=>`<i class="${v?"d"+(i+1):""}"></i>`).join("")}</div></button>`}
+  const M=all("m").filter(o=>o.day===day),D=all("d").filter(o=>o.day===day),S=all("s").filter(o=>o.day===day);
+  app.innerHTML=`<div class="row sp"><button class="txt" data-mv="-1">← 이전 달</button><h1 style="margin:0;border:0;font-size:22px">${y}년 ${m}월</h1><button class="txt" data-mv="1">다음 달 →</button></div>
+  <div class="cal">${g}</div><div class="key"><span><i class="d1"></i>메모</span><span><i class="d2"></i>정리</span><span><i class="d3"></i>말하기</span></div>
+  <h2>${kd(day)}</h2>${M.length+D.length+S.length?"":`<p class="empty">기록 없음</p>`}
+  ${M.map(o=>`<div class="note"><div class="cap" style="min-height:32px"><span>${memoHead(o)}</span></div><p>${esc(o.text)}</p></div>`).join("")}
+  ${D.map(o=>`<button class="item" data-go="doc" data-id="${o.id}"><span class="ttl">${esc(title(o))}</span><br><span class="meta">정리</span></button>`).join("")}
+  <div class="v">${S.map(o=>`<button class="item" data-go="script" data-id="${o.id}"><span class="ttl">${esc(first(o))}</span><br><span class="meta">말하기</span></button>`).join("")}</div>`;
+  on("[data-d]","click",x=>{day=x.dataset.d;draw()});
+  on("[data-mv]","click",x=>{const d=new Date(y,m-1+ +x.dataset.mv,1);cal=ymd(d).slice(0,7);draw()});
+  on("[data-go]","click",x=>go(x.dataset.go,x.dataset.id))}
+
+/* ---------- 연결 설정 ---------- */
+function vSet(){
+  app.innerHTML=`<button class="txt" id="back">← 돌아가기</button><h1>GitHub에 저장하기</h1><p class="help">비공개 저장소에 저장합니다. 토큰은 이 기기에만 보관돼요.</p>
+  <form id="fm"><div class="f"><label for="u">GitHub 사용자 이름</label><input type="text" id="u" autocapitalize="off" autocorrect="off" value="${esc(cfg?.user||"")}"></div>
+  <div class="f"><label for="r">비공개 저장소 이름</label><input type="text" id="r" autocapitalize="off" autocorrect="off" value="${esc(cfg?.repo||"voice-data")}"></div>
+  <div class="f"><label for="k">토큰</label><p class="help">이 저장소 하나에만 Contents 읽기와 쓰기 권한을 준 토큰</p><input type="password" id="k" autocomplete="off" placeholder="${cfg?"바꿀 때만 입력":"github_pat_"}"></div>
+  <p class="enough" id="msg" role="status"></p><div class="row sp"><button class="main" id="ok">연결 확인 후 저장</button>${cfg?`<button type="button" class="txt" id="off">이 기기에서 연결 끊기</button>`:""}</div></form>`;
+  $("#back").onclick=()=>go("memo");
+  if(cfg)$("#off").onclick=()=>{cfg=null;state="";shas={};Object.values(items).forEach(o=>dirty.add(monthOf(o)));ls.set("cfg","null");persist();showSync();draw();toast("연결을 끊었어요. 글은 이 기기에 남아 있어요")};
+  $("#fm").onsubmit=async e=>{e.preventDefault();const c={user:$("#u").value.trim(),repo:$("#r").value.trim(),token:$("#k").value.trim()||cfg?.token};
+    const say=t=>{if($("#msg"))$("#msg").textContent=t};
+    if(!c.user||!c.repo||!c.token)return say("세 칸을 모두 채워 주세요.");
+    $("#ok").disabled=true;say("확인하는 중이에요.");
+    try{const r=await(await gh("",{},c)).json();
+      if(!r.private){say("이 저장소는 공개예요. 연구 아이디어가 보이지 않게 비공개 저장소로 바꿔 주세요.");return}
+      cfg=c;ls.set("cfg",JSON.stringify(c));shas={};Object.values(items).forEach(o=>dirty.add(monthOf(o)));
+      await busy;await sync();
+      say(state==="ok"?"연결했어요. 비공개 저장소에 저장됩니다.":state==="auth"?"저장소는 보이지만 쓸 수 없어요. 토큰의 Contents 권한을 Read and write로 바꿔 주세요.":"연결은 했지만 아직 저장하지 못했어요. 잠시 뒤 다시 시도합니다.")
+    }catch(x){say(x.status===401?"토큰이 맞지 않거나 만료됐어요.":x.status===404?"저장소를 찾지 못했어요. 이름과 토큰의 저장소 선택을 확인해 주세요.":x.status===403?"토큰에 권한이 없어요.":"GitHub에 연결하지 못했어요. 인터넷을 확인해 주세요.")}
+    finally{if($("#ok"))$("#ok").disabled=false}}}
+
+head();showSync();draw();sync();
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
